@@ -1,0 +1,16 @@
+{
+  "modo": "qa",
+  "hu_key": "TL-16355",
+  "producto_valor": "Revamp",
+  "modulo": "Agenda",
+  "plataforma_detalle": "Android",
+  "titulo": "Se muestra \"No tenemos agenda disponible\" aunque hay médico con cupo",
+  "severidad": "Alta",
+  "entorno": "DEV",
+  "pasos": ["Iniciar sesión con paciente titular", "Ir a Agenda > Citas pendientes", "Agendar Medicina Interna"],
+  "actual": "Se muestra el mensaje \"No tenemos agenda disponible\"",
+  "esperado": "Se listan los horarios disponibles del médico con cupo",
+  "tc_key": "TL-T900",
+  "run_id": "run-ejemplo",
+  "evidencias": ["artifacts/run-ejemplo/TL-T900/screenshot.png"]
+}

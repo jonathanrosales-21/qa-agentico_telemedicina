@@ -1,0 +1,317 @@
+# =====================================================================
+# Configuración funcional del sistema multi-agente (sin secretos)
+# Los nombres de estados/transiciones DEBEN coincidir con el workflow de TL
+# en Jira. Validar con: python -m tools.jira_tool statuses --project TL
+# =====================================================================
+
+proyecto:
+  nombre: "Proyecto Telemedicina"
+  jira_project_key: TL
+  zephyr_project_key: TL
+  idioma_salida: es
+
+jira:
+  # Verificado en Jira TL el 28-nov-2026 (tickets reales vía conector de Atlassian)
+  acceso: mcp                      # mcp = conector claude_ai_Atlassian (sin token de API)
+  campos:
+    producto: customfield_12339            # "Producto" (lista)
+    criterios_aceptacion: customfield_12948  # "DoR Checklist" (aquí viven los criterios)
+    qa_assignee: customfield_11305         # "QA Assignee"
+    epica: customfield_10007               # "Enlace de epic"
+    sprint: customfield_10006
+  issue_types:
+    historia: Historia
+    mejora: Mejora
+    defecto_subtarea: Defect     # bug hallado al probar una HU -> subtarea de esa HU
+    error: Error                 # bug de regresión o E2E sin HU concreta -> ticket propio
+    subtarea: Subtarea
+  tipos_a_probar: [Historia, Mejora]
+  # IDs de tipo para JQL (JQL no acepta el nombre traducido "Mejora"). Verificado 28-nov-2026.
+  issue_type_ids:
+    Historia: 10001
+    Mejora: 4
+    Defect: 10100
+    Error: 1
+    Subtarea: 5
+    Epic: 10000
+  estados:
+    listo_para_qa: "Ready For QA"
+    en_qa: "In QA Review"
+    bloqueado_qa: "QA Blocked"
+    aprobado: "Ready For Staging"
+    rechazado: "Rechazado"
+    dev_done: "DEV DONE"
+    en_stg: "In Stg"
+    listo_prod: "Ready for Prod"
+    finalizada: "Finalizada"
+  # Nombre de transición o de estado destino (la tool acepta cualquiera de los dos)
+  transiciones:
+    bloquear_hu: "QA Blocked"        # dudas bloqueantes: estado + comentario al PO/TL
+    desbloquear_hu: "In QA Review"   # VERIFICAR: re-análisis sin bloqueantes saca la HU de QA Blocked
+    aprobar_hu: "Ready For Staging"
+    rechazar_hu: "Rechazado"
+    reabrir_bug: "Rechazado"
+    cerrar_bug: "Ready For Staging"  # VERIFICAR: estado al que pasa un Defect con retest OK
+  labels:
+    release_candidate: Release-Candidate
+    automatizado: qa-automated
+    generado_por_agente: qa-agent
+    prefijo_huella: "qa-fp-"          # qa-fp-<hash> en bugs para anti-duplicados
+  link_types:
+    bug_a_hu: "Relates"               # verificado: existe en TL
+  severidad:
+    # VERIFICAR nombres de prioridad en TL (se vio "N/A" en HUs)
+    Critica: Highest
+    Alta: High
+    Media: Medium
+    Baja: Low
+  campo_pivotes: ""
+
+zephyr:
+  # Las carpetas de TC van por producto desde la raíz (ver productos.*.carpeta_zephyr)
+  carpeta_raiz_tc: "/"
+  # Ciclos (regla acordada 28-nov-2026)
+  #  - ciclo de una HU: mensual por producto y entorno, se reutiliza si existe
+  #  - automatización (smoke / regresión / E2E): uno nuevo por corrida
+  formato_ciclo_hu: "{mes} {anio} - {entorno} - {producto} - Test Cycle"
+  formato_ciclo_auto: "{fecha}, {hora} - {entorno} - Automation {tipo} Test - {producto} - {plataforma}"
+  # Nombre de entorno en Zephyr por entorno del sistema (VERIFICAR con: zephyr_tool catalogos)
+  entornos:            # verificado con zephyr_tool catalogos (28-nov-2026)
+    DEV: DEVELOPMENT
+    STG: STAGING
+    PROD: PRODUCTION
+  estados_ejecucion:
+    pass: Pass
+    fail: Fail
+    blocked: Blocked
+    no_ejecutado: Not Executed
+    en_progreso: In Progress
+    sin_datos: MissingTestData       # faltan datos de prueba (p. ej. variables WFM_* o sesión)
+    no_implementado: NotImplemented  # TC sin script automatizado
+  prioridades: [Critico, Medio, Low, Trivial]   # nombres reales en Zephyr
+  prioridad_default: Medio
+  estado_tc_nuevo: Draft
+  estado_tc_aprobado: Approved
+  etiquetas_tc:
+    automatizado: automated
+    manual: manual
+    regresion: regression
+    smoke: smoke
+    e2e: e2e-critico
+
+# Productos del Proyecto Telemedicina.
+# jira_valores = valor(es) del campo "Producto" (customfield_12339) que corresponden al producto.
+# po / tech_lead = accountId de Jira (lo que va después de /people/ en el perfil).
+# entornos / entorno_funcional / smoke: excepciones por producto (por defecto DEV funcional, STG/PROD smoke).
+# login = google (sesión guardada con storageState) | usuario (usuario y contraseña) | app (móvil) | ninguno (API).
+#   Segundo factor (OTP/captcha): no confirmado; si aparece en la primera corrida se marca como bloqueo de entorno.
+# roles = perfiles de acceso; cada rol usa TEST_USER_<CODIGO>_<ROL> / TEST_PASS_<CODIGO>_<ROL> en .env
+# URL por entorno: BASE_URL_<CODIGO>_<ENTORNO> en .env (CODIGO en mayúsculas y _ en vez de -).
+# prefijo_titulo = inicio del título de los bugs ("REVAMP - Agenda: ..."). VERIFICAR los que no son REVAMP.
+# carpeta_zephyr: carpeta raíz real en Zephyr (verificada 28-nov-2026). smoke_zephyr: carpeta de smoke por entorno ("" = sin carpeta propia).
+# Valores de Producto que NO se prueban aquí: Infraestructura, BI, AI, UX/UI, Contact Center Nerds.
+productos:
+  "Practica Medica":
+    jira_valores: ["Practica Medica"]
+    nombre_ciclo: "Práctica Médica"
+    prefijo_titulo: PM
+    carpeta_zephyr: "/Practica Medica"
+    smoke_zephyr:
+      DEV: "/STG - Test cases para Smoke Test APP, p2H, PO, PM, FHIR/STG - Smoke Test - Practica Medica"
+      STG: "/STG - Test cases para Smoke Test APP, p2H, PO, PM, FHIR/STG - Smoke Test - Practica Medica"
+      PROD: "/Produccion - Test cases  para Smoke Test APP, p2H, PO, PM/PRD - Smoke Test - Practica Medica"
+    codigo: practica-medica
+    plataforma: web
+    login: usuario
+    roles: [administrador, medico, operador]
+    po: []
+    tech_lead: []
+  "WFM":
+    jira_valores: ["WFM"]
+    prefijo_titulo: WFM
+    carpeta_zephyr: "/WFM"
+    smoke_zephyr:
+      DEV: "/WFM/DEV y STG - Smoke Test - WFM - Test cases"
+      STG: "/WFM/DEV y STG - Smoke Test - WFM - Test cases"
+      PROD: "/PRD - Smoke Test - WFM"
+    codigo: wfm
+    plataforma: web
+    login: google
+    roles: [admin, supervisor, coordinador, medico, simulacion, prueba]
+    po: []
+    tech_lead: []
+  "CMS":
+    jira_valores: ["Central Services"]
+    prefijo_titulo: CMS
+    carpeta_zephyr: "/Central Services"
+    smoke_zephyr:
+      DEV: ""
+      STG: ""
+      PROD: ""
+    codigo: cms
+    plataforma: web
+    login: usuario
+    roles: []
+    po: []
+    tech_lead: []
+  "ERP":
+    jira_valores: ["ERP Tercerias"]
+    prefijo_titulo: ERP
+    carpeta_zephyr: "/ERP Tercerias"
+    smoke_zephyr:
+      DEV: ""
+      STG: ""
+      PROD: ""
+    codigo: erp
+    plataforma: web
+    login: usuario
+    roles: []
+    po: []
+    tech_lead: []
+  "Portal de Dispensacion":
+    jira_valores: ["Portal Dispensación TCA"]
+    nombre_ciclo: "Portal de Dispensación"
+    prefijo_titulo: DISPENSACION
+    carpeta_zephyr: "/Portal de dispensación"
+    smoke_zephyr:
+      DEV: ""
+      STG: ""
+      PROD: ""
+    codigo: portal-dispensacion
+    plataforma: web
+    login: usuario
+    roles: []
+    po: []
+    tech_lead: []
+  "Portal de Tercerias":
+    jira_valores: ["Portal de Tercerias"]
+    nombre_ciclo: "P2H"
+    prefijo_titulo: TERCERIAS
+    carpeta_zephyr: "/Portal de P2H - Cielum"
+    smoke_zephyr:
+      DEV: "/STG - Test cases para Smoke Test APP, p2H, PO, PM, FHIR/STG - Smoke Test - p2H"
+      STG: "/STG - Test cases para Smoke Test APP, p2H, PO, PM, FHIR/STG - Smoke Test - p2H"
+      PROD: "/Produccion - Test cases  para Smoke Test APP, p2H, PO, PM/PRD - Smoke Test - p2H"
+    codigo: portal-tercerias
+    plataforma: web
+    login: usuario
+    roles: []
+    po: []
+    tech_lead: []
+  "HRIS":
+    jira_valores: ["HRIS"]
+    prefijo_titulo: HRIS
+    carpeta_zephyr: "/HRIS"
+    smoke_zephyr:
+      DEV: ""
+      STG: ""
+      PROD: ""
+    codigo: hris
+    plataforma: web
+    login: google
+    roles: []
+    po: ["712020:2093ef7f-c068-47a8-8a11-6372618950ac"]
+    tech_lead: []
+  "Revamp & Refactory":
+    jira_valores: ["Revamp"]
+    nombre_ciclo: "Revamp"
+    prefijo_titulo: REVAMP
+    carpeta_zephyr: "/DoctorSV - Revamp"
+    smoke_zephyr:
+      DEV: "/STG - Test cases para Smoke Test APP, p2H, PO, PM, FHIR/DEV y STG - Smoke Test - APP - Test cases"
+      STG: "/STG - Test cases para Smoke Test APP, p2H, PO, PM, FHIR/DEV y STG - Smoke Test - APP - Test cases"
+      PROD: "/Produccion - Test cases  para Smoke Test APP, p2H, PO, PM/PRD - Smoke Test - APP"
+    codigo: revamp
+    plataforma: mobile
+    login: app
+    roles: []
+    po: []
+    tech_lead: []
+  "Salvapp":
+    jira_valores: ["Salvapp - Rediseño"]
+    prefijo_titulo: SALVAPP
+    carpeta_zephyr: "/DoctorSV - Rediseño"
+    smoke_zephyr:
+      DEV: ""
+      STG: ""
+      PROD: ""
+    codigo: salvapp
+    plataforma: mobile
+    login: app
+    roles: []
+    po: []
+    tech_lead: []
+  "Desarrollos Internos":
+    jira_valores: ["Desarrollos Internos"]
+    nombre_ciclo: "Directorio de Tercerías"
+    prefijo_titulo: DI
+    carpeta_zephyr: "/Directorio de Tercerías"
+    smoke_zephyr:
+      DEV: ""
+      STG: ""
+      PROD: ""
+    codigo: desarrollos-internos
+    plataforma: web
+    login: ninguno   # portal público del Directorio de Tercerías
+    entornos: [STG]          # no hay DEV provisto: las pruebas funcionales se corren en STG
+    entorno_funcional: STG
+    smoke: false             # no aplica smoke test para este producto
+    roles: []
+    po: []
+    tech_lead: []
+  "Portal de Operadores":
+    jira_valores: ["Portal de Operadores"]
+    nombre_ciclo: "Operadores"
+    prefijo_titulo: PO
+    carpeta_zephyr: "/Portal de Operadores"
+    smoke_zephyr:
+      DEV: "/STG - Test cases para Smoke Test APP, p2H, PO, PM, FHIR/STG - Smoke Test Operadores"
+      STG: "/STG - Test cases para Smoke Test APP, p2H, PO, PM, FHIR/STG - Smoke Test Operadores"
+      PROD: "/Produccion - Test cases  para Smoke Test APP, p2H, PO, PM/PRD - Smoke Test - Operadores"
+    codigo: portal-operadores
+    plataforma: web
+    login: usuario
+    roles: []
+    po: []
+    tech_lead: []
+  "Visitadores":
+    jira_valores: ["APP Visitadores"]
+    prefijo_titulo: VISITADORES
+    carpeta_zephyr: "/Visitadores"
+    smoke_zephyr:
+      DEV: ""
+      STG: ""
+      PROD: ""
+    codigo: visitadores
+    plataforma: web
+    login: usuario
+    roles: []
+    po: []
+    tech_lead: []
+  # HU sin "Producto": se etiqueta al reportero de la HU y, si no, a JIRA_PO_ACCOUNT_ID
+
+automatizacion:
+  web:
+    framework: playwright
+    ruta: automation/web-playwright
+    comando: "npx playwright test"
+    filtro_tc: "--grep @{tc_key}"
+    reporte_junit: "results/junit.xml"
+  mobile:
+    framework: webdriverio
+    ruta: automation/mobile-wdio
+    comando: "npx wdio run wdio.conf.ts"
+    filtro_tc: "--cucumberOpts.tags=@{tc_key}"
+    reporte_junit: "results/junit.xml"
+  suites:
+    smoke: "@smoke"
+    regresion: "@regression"
+    e2e_critico: "@e2e-critico"
+
+reporte:
+  umbral_go:
+    tasa_aprobacion_min: 95        # %
+    bugs_criticos_abiertos_max: 0
+    bugs_altos_abiertos_max: 0
+    cobertura_hu_min: 90           # % HUs del alcance con TC ejecutado
+  publicar_en: [comentario_jira]   # opciones: comentario_jira, confluence, archivo

@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Salida del Diseñador de Pruebas",
+  "type": "object",
+  "required": ["agente", "run_id", "hu_key", "resumen", "carpeta_zephyr", "test_cases", "matriz_trazabilidad", "dry_run", "siguiente_evento"],
+  "properties": {
+    "agente": { "const": "qa-disenador-pruebas" },
+    "run_id": { "type": "string", "minLength": 1 },
+    "hu_key": { "type": "string", "pattern": "^[A-Z][A-Z0-9]+-\\d+$" },
+    "resumen": { "type": "string", "minLength": 10 },
+    "carpeta_zephyr": { "type": "string" },
+    "ciclo_zephyr": { "type": ["string", "null"] },
+    "dry_run": { "type": "boolean", "description": "true si las escrituras en Zephyr fueron simuladas" },
+    "test_cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["key", "nombre", "prioridad", "tipo", "automatizable", "trazabilidad"],
+        "properties": {
+          "key": { "type": "string", "description": "TL-Txxx real devuelto por zephyr_tool, o DRYRUN-n en dry-run" },
+          "nombre": { "type": "string" },
+          "prioridad": { "enum": ["High", "Normal", "Low"] },
+          "tipo": { "enum": ["positivo", "negativo", "borde", "permisos", "integracion"] },
+          "automatizable": { "type": "boolean" },
+          "motivo_no_automatizable": { "type": "string" },
+          "plataforma": { "enum": ["web", "mobile"] },
+          "etiquetas": { "type": "array", "items": { "type": "string" } },
+          "trazabilidad": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+          "vinculado_a_hu": { "type": "boolean" }
+        }
+      }
+    },
+    "matriz_trazabilidad": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["requisito", "tcs"],
+        "properties": {
+          "requisito": { "type": "string" },
+          "tcs": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "requisitos_sin_cobertura": { "type": "array", "items": { "type": "string" } },
+    "bloqueos": { "type": "array", "items": { "type": "string" } },
+    "siguiente_evento": { "const": "design_ok" }
+  }
+}

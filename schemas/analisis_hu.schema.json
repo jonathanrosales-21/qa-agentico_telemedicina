@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Salida del Analista de Requisitos",
+  "type": "object",
+  "required": ["agente", "run_id", "hu_key", "resumen", "producto", "reglas_negocio", "criterios_aceptacion", "escenarios", "dudas", "comentario_jira", "siguiente_evento"],
+  "properties": {
+    "agente": { "const": "qa-analista-requisitos" },
+    "run_id": { "type": "string", "minLength": 1 },
+    "hu_key": { "type": "string", "pattern": "^[A-Z][A-Z0-9]+-\\d+$" },
+    "resumen": { "type": "string", "minLength": 10 },
+    "producto": { "type": ["string", "null"], "description": "Clave de 'productos' en qa-config.yaml, o null si no se pudo determinar" },
+    "estado_jira": { "type": "string" },
+    "reglas_negocio": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "descripcion", "fuente"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^RN-\\d+$" },
+          "descripcion": { "type": "string" },
+          "fuente": { "type": "string", "description": "De dónde sale: descripción, CA, comentario <id>, adjunto" }
+        }
+      }
+    },
+    "criterios_aceptacion": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "descripcion"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^CA-\\d+$" },
+          "descripcion": { "type": "string" },
+          "verificable": { "type": "boolean" }
+        }
+      }
+    },
+    "escenarios": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "titulo", "tipo", "trazabilidad"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^ESC-\\d+$" },
+          "titulo": { "type": "string" },
+          "tipo": { "enum": ["positivo", "negativo", "borde", "permisos", "integracion"] },
+          "trazabilidad": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+        }
+      }
+    },
+    "dudas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "pregunta", "dirigida_a", "bloqueante"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^D-\\d+$" },
+          "pregunta": { "type": "string" },
+          "dirigida_a": { "enum": ["PO", "TL"] },
+          "bloqueante": { "type": "boolean" },
+          "contexto": { "type": "string" }
+        }
+      }
+    },
+    "riesgos": { "type": "array", "items": { "type": "string" } },
+    "fuera_de_alcance": { "type": "array", "items": { "type": "string" } },
+    "comentario_jira": {
+      "type": "object",
+      "required": ["publicado", "dry_run"],
+      "properties": {
+        "publicado": { "type": "boolean" },
+        "dry_run": { "type": "boolean" },
+        "comment_id": { "type": ["string", "null"] }
+      }
+    },
+    "labels_aplicadas": { "type": "array", "items": { "type": "string" } },
+    "bloqueos": { "type": "array", "items": { "type": "string" } },
+    "siguiente_evento": { "enum": ["analysis_ok", "analysis_blocked"] }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "siguiente_evento": { "const": "analysis_blocked" } } },
+      "then": { "properties": { "dudas": { "contains": { "properties": { "bloqueante": { "const": true } } } } } }
+    },
+    {
+      "if": { "properties": { "siguiente_evento": { "const": "analysis_ok" } } },
+      "then": { "properties": { "dudas": { "items": { "properties": { "bloqueante": { "const": false } } } } } }
+    }
+  ]
+}

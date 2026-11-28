@@ -1,0 +1,12 @@
+{
+  "_ayuda": "Datos de prueba del Directorio de Tercerías (TL-12133) en STG. Nombres tal como aparecen en Central Services.",
+  "_descripcion": {
+    "DIRTER_S2_NOMBRE": "S2: sucursal de proveedor laboratorio/clínica que se puede modificar (TL-T8187). Se restaura al final.",
+    "DIRTER_S2_PROVEEDOR": "Proveedor de S2 (filtro del catálogo en CS)",
+    "DIRTER_F1_NOMBRE": "F1: sucursal de proveedor farmacia (solo lectura)"
+  },
+  "_entorno": "STG",
+  "DIRTER_S2_NOMBRE": "Laboratorio de Imagenes Analiza",
+  "DIRTER_S2_PROVEEDOR": "Laboratorios Analiza",
+  "DIRTER_F1_NOMBRE": "FARMACIA LA BUENA N° 35"
+}

@@ -1,0 +1,8 @@
+{
+  "hu_key": "TL-12133",
+  "producto_valor": "Desarrollos Internos",
+  "reporter_id": "712020:9e77a63c-a58c-4064-aaa3-0d5f6f7e029f",
+  "preguntas": [
+    {"criterio": "CA-8", "pregunta": "Una sucursal sin horario se muestra CERRADO: ¿también aplica si es 24 horas?", "impacto": "No se puede definir el resultado esperado del TC de horarios"}
+  ]
+}

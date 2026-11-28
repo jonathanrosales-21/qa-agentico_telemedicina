@@ -1,0 +1,237 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Salida del Ejecutor / Retesting",
+  "type": "object",
+  "required": [
+    "agente",
+    "run_id",
+    "hu_key",
+    "resumen",
+    "modo",
+    "entorno",
+    "resultados",
+    "totales",
+    "siguiente_evento"
+  ],
+  "properties": {
+    "agente": {
+      "const": "qa-ejecutor-retesting"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "hu_key": {
+      "type": "string",
+      "description": "HU, o E2E-<release> en modo e2e"
+    },
+    "resumen": {
+      "type": "string",
+      "minLength": 10
+    },
+    "modo": {
+      "enum": [
+        "ciclo",
+        "retest",
+        "e2e",
+        "manual"
+      ]
+    },
+    "bug_key": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "entorno": {
+      "enum": [
+        "DEV",
+        "STG",
+        "PROD"
+      ]
+    },
+    "plataforma": {
+      "enum": [
+        "web",
+        "mobile",
+        "mixta"
+      ]
+    },
+    "ciclo_zephyr": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "runner_json": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Ruta artifacts/<run>/runner-<plataforma>.json"
+    },
+    "resultados": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "tc_key",
+          "estado"
+        ],
+        "properties": {
+          "tc_key": {
+            "type": "string"
+          },
+          "estado": {
+            "enum": [
+              "Pass",
+              "Fail",
+              "Blocked",
+              "Not Executed",
+              "MissingTestData",
+              "NotImplemented"
+            ]
+          },
+          "duracion_s": {
+            "type": "number"
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "evidencias": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "ejecucion_zephyr": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "motivo": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Motivo de una omisión (falta URL, credencial, sesión, dato; paso pendiente; bloqueo de entorno)"
+          }
+        }
+      }
+    },
+    "totales": {
+      "type": "object",
+      "required": [
+        "total",
+        "pass",
+        "fail"
+      ],
+      "properties": {
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pass": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fail": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "blocked": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "not_executed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "missing_test_data": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "not_implemented": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "dry_run": {
+      "type": "boolean"
+    },
+    "bloqueos": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "siguiente_evento": {
+      "enum": [
+        "all_pass",
+        "has_fail",
+        "retest_pass",
+        "retest_fail",
+        "manual_done"
+      ]
+    },
+    "producto": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "siguiente_evento": {
+            "enum": [
+              "all_pass",
+              "retest_pass"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "totales": {
+            "properties": {
+              "fail": {
+                "const": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "siguiente_evento": {
+            "enum": [
+              "has_fail",
+              "retest_fail"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "totales": {
+            "properties": {
+              "fail": {
+                "minimum": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

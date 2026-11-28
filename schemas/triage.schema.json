@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Salida del Gestor de Defectos",
+  "type": "object",
+  "required": ["agente", "run_id", "hu_key", "resumen", "contexto", "fallos", "bugs_creados", "bugs_enlazados", "siguiente_evento"],
+  "properties": {
+    "agente": { "const": "qa-gestor-defectos" },
+    "run_id": { "type": "string", "minLength": 1 },
+    "hu_key": { "type": "string" },
+    "resumen": { "type": "string", "minLength": 10 },
+    "contexto": { "enum": ["ciclo", "retest", "e2e"] },
+    "fallos": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["tc_key", "clasificacion", "accion", "justificacion"],
+        "properties": {
+          "tc_key": { "type": "string" },
+          "clasificacion": { "enum": ["bug_real", "flaky", "script_issue", "entorno", "duplicado"] },
+          "huella": { "type": ["string", "null"], "pattern": "^qa-fp-[0-9a-f]{12}$" },
+          "severidad": { "enum": ["Critica", "Alta", "Media", "Baja"] },
+          "bug_key": { "type": ["string", "null"] },
+          "accion": { "enum": ["creado", "enlazado_duplicado", "reabierto", "rerun", "mantenimiento", "ninguna"] },
+          "justificacion": { "type": "string" },
+          "evidencias": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "bugs_creados": { "type": "array", "items": { "type": "string" } },
+    "bugs_enlazados": { "type": "array", "items": { "type": "string" } },
+    "bugs_reabiertos": { "type": "array", "items": { "type": "string" } },
+    "dry_run": { "type": "boolean" },
+    "bloqueos": { "type": "array", "items": { "type": "string" } },
+    "siguiente_evento": { "enum": ["bug_filed", "script_issue", "flaky", "triage_done", "retest_fail"] }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "siguiente_evento": { "const": "bug_filed" } } },
+      "then": { "anyOf": [
+        { "properties": { "bugs_creados": { "minItems": 1 } } },
+        { "properties": { "bugs_enlazados": { "minItems": 1 } } }
+      ] }
+    },
+    {
+      "if": { "properties": { "siguiente_evento": { "const": "retest_fail" } } },
+      "then": { "properties": { "contexto": { "const": "retest" } } }
+    }
+  ]
+}

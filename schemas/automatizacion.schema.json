@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Salida del SDET de Automatización",
+  "type": "object",
+  "required": ["agente", "run_id", "hu_key", "resumen", "modo", "rama", "tcs_automatizados", "tcs_manuales", "typecheck", "siguiente_evento"],
+  "properties": {
+    "agente": { "const": "qa-sdet-automatizacion" },
+    "run_id": { "type": "string", "minLength": 1 },
+    "hu_key": { "type": "string", "pattern": "^[A-Z][A-Z0-9]+-\\d+$" },
+    "resumen": { "type": "string", "minLength": 10 },
+    "modo": { "enum": ["nuevo", "mantenimiento"] },
+    "rama": { "type": "string", "pattern": "^qa/" },
+    "commit": { "type": ["string", "null"] },
+    "pr_url": { "type": ["string", "null"] },
+    "archivos": { "type": "array", "items": { "type": "string" } },
+    "tcs_automatizados": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["tc_key", "archivo", "plataforma"],
+        "properties": {
+          "tc_key": { "type": "string" },
+          "archivo": { "type": "string" },
+          "plataforma": { "enum": ["web", "mobile"] }
+        }
+      }
+    },
+    "tcs_manuales": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["tc_key", "motivo"],
+        "properties": { "tc_key": { "type": "string" }, "motivo": { "type": "string" } }
+      }
+    },
+    "typecheck": {
+      "type": "object",
+      "required": ["ok"],
+      "properties": { "ok": { "type": "boolean" }, "salida": { "type": "string" } }
+    },
+    "bloqueos": { "type": "array", "items": { "type": "string" } },
+    "siguiente_evento": { "enum": ["automation_ok", "manual_only"] }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "siguiente_evento": { "const": "automation_ok" } } },
+      "then": { "properties": { "tcs_automatizados": { "minItems": 1 }, "typecheck": { "properties": { "ok": { "const": true } } } } }
+    }
+  ]
+}

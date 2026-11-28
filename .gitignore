@@ -221,3 +221,32 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Secretos y sesiones
+.env
+.env.*
+!.env.example
+.auth/
+.mcp.json
+*credentials*.json
+*service-account*.json
+
+# Ejecución y evidencias
+artifacts/
+reports/
+state/
+*.pdf
+test-results/
+playwright-report/
+
+# Claude Code local
+.claude/settings.local.json
+
+# Locales y generados
+.claude/scheduled_tasks.lock
+tests/.audit-pruebas.jsonl
+automation/**/results/
+setup/respaldo-claude-*/
+setup/_descartado/
+
+client_secret*.json

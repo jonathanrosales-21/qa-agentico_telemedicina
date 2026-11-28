@@ -1,0 +1,28 @@
+{
+  "_ayuda": "Datos de prueba de WFM para este entorno. Llena los valores tal como se ven en pantalla. No pongas contraseñas aquí (van en .env).",
+  "_descripcion": {
+    "WFM_PLAN_MES_ACTUAL": "Texto del plan del mes en curso, en estado Publicado, tal como aparece en el listado de Gestión de Horarios",
+    "WFM_SUP_GRUPO": "Nombre del grupo que supervisa el usuario de prueba con perfil supervisor",
+    "WFM_SUP_INTEGRANTES": "Lista con los nombres de los integrantes de ese grupo (incluido el supervisor)",
+    "WFM_SUP_INTEGRANTE_SIN_HORARIO": "Nombre de un integrante del grupo SIN horario en el mes en curso",
+    "WFM_SUP_INTEGRANTE_CON_HORARIO": "Nombre de un integrante del grupo CON horario en el mes en curso",
+    "WFM_SUP_INTEGRANTE_PARCIAL_NOMBRE": "Parte del nombre de un integrante, para probar la búsqueda parcial (ej. 'Rami')",
+    "WFM_SUP_INTEGRANTE_CODIGO": "Código de un integrante del grupo",
+    "WFM_SUP_INTEGRANTE_CODIGO_NOMBRE": "Nombre del integrante que tiene ese código",
+    "WFM_OTRO_GRUPO_MEDICO_NOMBRE": "Nombre de un médico de OTRO grupo (no debe verse en la consola del supervisor)",
+    "WFM_OTRO_GRUPO_MEDICO_CODIGO": "Código de ese médico de otro grupo",
+    "WFM_CONSOLA_HORARIOS_PATH": "Ruta de la Consola de horarios dentro de WFM, sin el dominio (ej. /consola-horarios)"
+  },
+  "_entorno": "STG",
+  "WFM_PLAN_MES_ACTUAL": "",
+  "WFM_SUP_GRUPO": "",
+  "WFM_SUP_INTEGRANTES": [],
+  "WFM_SUP_INTEGRANTE_SIN_HORARIO": "",
+  "WFM_SUP_INTEGRANTE_CON_HORARIO": "",
+  "WFM_SUP_INTEGRANTE_PARCIAL_NOMBRE": "",
+  "WFM_SUP_INTEGRANTE_CODIGO": "",
+  "WFM_SUP_INTEGRANTE_CODIGO_NOMBRE": "",
+  "WFM_OTRO_GRUPO_MEDICO_NOMBRE": "",
+  "WFM_OTRO_GRUPO_MEDICO_CODIGO": "",
+  "WFM_CONSOLA_HORARIOS_PATH": ""
+}

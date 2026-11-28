@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Salida de Reporting y Métricas",
+  "type": "object",
+  "required": ["agente", "run_id", "resumen", "alcance", "metricas", "recomendacion", "archivos", "publicado_en", "siguiente_evento"],
+  "properties": {
+    "agente": { "const": "qa-reporting-metricas" },
+    "run_id": { "type": "string", "minLength": 1 },
+    "hu_key": { "type": ["string", "null"], "description": "HU o E2E-<release> si el reporte cierra un ticket; null para sprint/release sin ticket" },
+    "resumen": { "type": "string", "minLength": 10 },
+    "alcance": {
+      "type": "object",
+      "required": ["tipo", "claves"],
+      "properties": {
+        "tipo": { "enum": ["hu", "sprint", "release", "e2e"] },
+        "claves": { "type": "array", "items": { "type": "string" } },
+        "jql": { "type": ["string", "null"] }
+      }
+    },
+    "metricas": {
+      "type": "object",
+      "required": ["tcs_total", "tcs_ejecutados", "pass", "fail", "tasa_aprobacion"],
+      "properties": {
+        "tcs_total": { "type": "integer", "minimum": 0 },
+        "tcs_ejecutados": { "type": "integer", "minimum": 0 },
+        "pass": { "type": "integer", "minimum": 0 },
+        "fail": { "type": "integer", "minimum": 0 },
+        "blocked": { "type": "integer", "minimum": 0 },
+        "tasa_aprobacion": { "type": "number", "minimum": 0, "maximum": 100 },
+        "cobertura_hu": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+        "bugs_abiertos": {
+          "type": "object",
+          "properties": {
+            "Critica": { "type": "integer" }, "Alta": { "type": "integer" },
+            "Media": { "type": "integer" }, "Baja": { "type": "integer" }
+          }
+        },
+        "pivotes_retest": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "recomendacion": {
+      "type": "object",
+      "required": ["decision", "motivos"],
+      "properties": {
+        "decision": { "enum": ["GO", "NO_GO", "N/A"] },
+        "motivos": { "type": "array", "items": { "type": "string" } },
+        "nota": { "const": "Recomendación; la decisión final es del QA Lead." }
+      }
+    },
+    "archivos": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+    "publicado_en": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["destino", "dry_run"],
+        "properties": {
+          "destino": { "enum": ["comentario_jira", "confluence", "archivo"] },
+          "referencia": { "type": ["string", "null"] },
+          "dry_run": { "type": "boolean" }
+        }
+      }
+    },
+    "bloqueos": { "type": "array", "items": { "type": "string" } },
+    "siguiente_evento": { "enum": ["report_ok", "none"] }
+  }
+}

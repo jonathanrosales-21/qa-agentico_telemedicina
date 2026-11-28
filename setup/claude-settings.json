@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(python -m tools.:*)",
+      "Bash(.venv/Scripts/python -m tools.:*)",
+      "Bash(.venv/Scripts/python.exe -m tools.:*)",
+      "Bash(python -m orchestrator.cli:*)",
+      "Bash(.venv/Scripts/python -m orchestrator.cli:*)",
+      "Bash(python -m pytest:*)",
+      "Bash(npx playwright test:*)",
+      "Bash(npx playwright show-trace:*)",
+      "Bash(npx wdio run:*)",
+      "Bash(npx tsc --noEmit:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git checkout -b qa/:*)",
+      "Bash(git switch -c qa/:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git push -u origin qa/:*)",
+      "Bash(gh pr create:*)",
+      "Read(./**)",
+      "Edit(./automation/**)",
+      "Write(./automation/**)",
+      "Write(./state/**)",
+      "Write(./reports/**)",
+      "Write(./artifacts/**)",
+      "mcp__claude_ai_Atlassian__getAccessibleAtlassianResources",
+      "mcp__claude_ai_Atlassian__atlassianUserInfo",
+      "mcp__claude_ai_Atlassian__getJiraIssue",
+      "mcp__claude_ai_Atlassian__searchJiraIssuesUsingJql",
+      "mcp__claude_ai_Atlassian__getTransitionsForJiraIssue",
+      "mcp__claude_ai_Atlassian__getJiraIssueRemoteIssueLinks",
+      "mcp__claude_ai_Atlassian__getVisibleJiraProjects",
+      "mcp__claude_ai_Atlassian__getJiraProjectIssueTypesMetadata",
+      "mcp__claude_ai_Atlassian__getJiraIssueTypeMetaWithFields",
+      "mcp__claude_ai_Atlassian__getIssueLinkTypes",
+      "mcp__claude_ai_Atlassian__lookupJiraAccountId",
+      "mcp__claude_ai_Atlassian__search",
+      "mcp__claude_ai_Atlassian__fetch"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Bash(curl:*)",
+      "Bash(wget:*)",
+      "Bash(git push origin main:*)",
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(rm -rf:*)",
+      "Edit(./config/**)",
+      "Edit(./schemas/**)",
+      "Edit(./.claude/**)",
+      "Edit(./tools/**)",
+      "Edit(./hooks/**)",
+      "Edit(./orchestrator/**)"
+    ],
+    "defaultMode": "default"
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "python hooks/guard_bash.py", "timeout": 10 }
+        ]
+      },
+      {
+        "matcher": "mcp__.*[Aa]tlassian.*",
+        "hooks": [
+          { "type": "command", "command": "python hooks/guard_mcp.py", "timeout": 10 }
+        ]
+      }
+    ]
+  }
+}

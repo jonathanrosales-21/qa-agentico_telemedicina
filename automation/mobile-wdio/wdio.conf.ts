@@ -41,6 +41,9 @@ export const config: WebdriverIO.Config = {
     // noReset: conserva datos de la app (sesión iniciada, tutorial ya visto) entre escenarios y corridas, así
     // el login se hace una sola vez. Para empezar desde cero: APPIUM_NO_RESET=false (borra los datos de la app).
     'appium:noReset': noReset,
+    // Con noReset la app podría reanudarse en la última pantalla (p. ej. Notificaciones): se cierra y se relanza.
+    'appium:forceAppLaunch': true,
+    'appium:shouldTerminateApp': true,
     'appium:autoGrantPermissions': true,
     'appium:newCommandTimeout': 240,
   }],

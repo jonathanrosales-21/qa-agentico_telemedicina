@@ -85,16 +85,31 @@ content-desc y queda `// TODO selector`. IDs verificados en DSV 2.0.17:
 | Tutorial | `onboarding_list`, `onboarding_skip_button` (X "Cerrar tutorial"), `onboarding_continue_button`, `onboarding_slide_title_telemedicine` |
 | Bienvenida | `on_boarding_login_button`, `on_boarding_sign_up_button`, `on_boarding_emergency_button`, `on_boarding_support_assistance_button` |
 | Login | `login_header_title` ("Bienvenido"), `login_cancel_header_button`, `login_doc_type_dropdown` (+ `-input`, por defecto "DUI"), `login_doc_number_input`, `login_password_input`, `login_password_visibility_toggle`, `login_submit_button` (deshabilitado hasta llenar los campos), `login_forgot_password_button`, `login_support_button`, `login_register_link` |
-| Inicio, campana, notificaciones, barra inferior | **Pendiente de explorar** (no se pudo iniciar sesión). Selectores provisionales con `// TODO selector` en `InicioScreen` y `NotificacionesScreen` |
+| Inicio | `home_logo_image`, `home_emergency_button`, `home_patient_avatar`, `home_notifications_button` (campana; content-desc "Centro de notificaciones, N no leídas"), `home_notifications_badge` (contador, muestra hasta "9+"; no existe sin no leídas), `schedule_appointment_button`, `home_chronic_program_service_button`, `home_prescriptions_service_button`, `home_clinical_studies_service_button` |
+| Barra inferior | `main_tab_home`, `main_tab_agenda`, `main_tab_schedule` ("Agendar una cita"), `main_tab_programs`, `main_tab_profile` |
+| Notificaciones | `notif_back_button`, `notif_header_title`, `notif_unread_count` ("N sin leer"), `notif_tabs` (pestañas "Sin leer"/"Leídas" sin testID propio: TODO), `notifications_list` (ScrollView), `notif_card_item_<id>`, `notif_unread_indicator_<id>` (content-desc "No leída"). Detalle: `notif_detail_icon`, `notif_detail_title`, `notif_detail_message`, `notif_detail_action` (vuelve con `notif_back_button`) |
+| Sistema (Android 13+) | `com.android.permissioncontroller:id/permission_allow_button`: el diálogo "permitir notificaciones" se acepta en la precondición (la app no se instala vía Appium, así que `autoGrantPermissions` no lo evita) |
+
+Las tarjetas de notificación llevan el nombre del paciente en su content-desc: la suite solo usa los ids y los
+datos de apoyo de la evidencia solo guardan conteos.
 
 ## Qué verifica Notificaciones
 
-1. Inicio: captura y lee el contador de la campana; abre la lista y cuenta las no leídas (recorre toda la lista con scroll).
-2. Abre una a una cada no leída (si abre un detalle, vuelve con "atrás") hasta el final de la lista. "Marcar todas
+Precondición (`sesion.steps.ts`): si la app ya está en Inicio (por `noReset`) no hace login; si está en tutorial,
+bienvenida o login hace el flujo; acepta el diálogo de permiso de notificaciones si aparece.
+
+1. Inicio: captura y lee el contador de la campana; abre la lista (pestaña "Sin leer") y cuenta las no leídas
+   (encabezado "N sin leer" y recorrido de la lista con scroll, por ids únicos). La lista es paginada: el conteo por
+   lista solo ve el bloque cargado (16 en DSV 2.0.17); el total real es el del encabezado y la campana.
+2. Abre una a una cada no leída (si abre un detalle, vuelve con "atrás") hasta el final de la lista; falla si una
+   sigue "No leída" tras abrirla dos veces. "Marcar todas
    como leídas" solo se usa como respaldo si quedan no leídas que no se pudieron abrir, y queda registrado en
    `paso-02-datos.json` (`metodo`).
-3. La lista no tiene ninguna no leída (captura "después").
+3. La lista "Sin leer" no tiene ninguna y el encabezado no reporta no leídas (captura "después" y de la pestaña "Leídas").
 4. De vuelta en Inicio, la campana no muestra contador (captura "después").
+
+Evidencia local (sin subir nada a Zephyr ni a Drive): `npm run evidencia:local -- results/artifacts/<carpeta>`
+genera `evidencia.html` (y `evidencia.pdf` si hay Edge/Chrome) en la carpeta del escenario.
 
 ## Qué verifica TL-T8206
 
@@ -104,9 +119,8 @@ Inicio/Agenda → detalle) y, como verificación clave del defecto TL-17043: el 
 
 ## Qué falta
 
-1. **Credenciales del paciente de prueba** (`REVAMP_APP_USER` / `REVAMP_APP_PASSWORD`) en el archivo de entorno:
-   sin ellas los escenarios se saltan (`MissingTestData`) y no se pueden explorar Inicio ni Notificaciones.
-2. **testIDs pendientes**: Inicio, campana/contador, lista de notificaciones e indicador de no leída, barra inferior
+1. **TC de Zephyr para Notificaciones**: hoy es `@sin-tc` (no trazable a Zephyr).
+2. **testIDs pendientes**: pestañas de Notificaciones, la sección Pendientes/Atención médica de Inicio
    y el flujo de TL-T8206 siguen con selectores provisionales marcados con `// TODO selector`. El médico mostrado se lee por la
    etiqueta "Médico" o el prefijo "Dr./Dra.": hay que confirmarlo con la app real.
 3. **Dato por corrida**: cada ejecución consume la referencia (queda agendada). Antes de cada corrida hace falta

@@ -1,9 +1,8 @@
-import { Given, Then, When } from '@wdio/cucumber-framework';
+import { Then, When } from '@wdio/cucumber-framework';
 import { expect } from '@wdio/globals';
 import { paso } from '../../src/utils/evidencia';
 import { contexto } from '../../src/utils/contexto';
-import { credencial, dato, datoOpcional } from '../../src/utils/datos';
-import { LoginScreen } from '../../src/screens/revamp/LoginScreen';
+import { dato, datoOpcional } from '../../src/utils/datos';
 import { InicioScreen } from '../../src/screens/revamp/InicioScreen';
 import { ImportanteScreen } from '../../src/screens/revamp/ImportanteScreen';
 import { ConsentimientosScreen } from '../../src/screens/revamp/ConsentimientosScreen';
@@ -20,7 +19,6 @@ import { DetalleCitaScreen } from '../../src/screens/revamp/DetalleCitaScreen';
  * Cada step de Gherkin es un paso del TC en Zephyr y usa paso() con el mismo número y título.
  */
 const P = 'revamp';
-const login = new LoginScreen();
 const inicio = new InicioScreen();
 const importante = new ImportanteScreen();
 const consentimientos = new ConsentimientosScreen();
@@ -40,12 +38,7 @@ const mismoMedico = (a?: string, b?: string): boolean => {
 /** "08:30 a. m." -> "8:30" para comparar horas entre pantallas con formatos distintos. */
 const horaCorta = (t?: string): string | undefined => t?.match(/(\d{1,2}):(\d{2})/)?.slice(1, 3).map((v, i) => (i ? v : String(Number(v)))).join(':');
 
-Given('que el paciente de prueba inició sesión en la App Revamp', async () => {
-  // Precondición del TC (no es un paso de Zephyr). Credenciales solo por variables de entorno.
-  if (await inicio.estaVisible(5_000)) return;
-  await login.iniciarSesion(credencial('REVAMP_APP_USER'), credencial('REVAMP_APP_PASSWORD'));
-  await inicio.esperarCargada(60_000);
-});
+// La precondición "que el paciente de prueba inició sesión en la App Revamp" está en sesion.steps.ts.
 
 When('paso 1: desde el aviso de Pendientes inicia el flujo de la referencia', async () => {
   await paso('1. Desde el aviso de Pendientes, iniciar el flujo.', { pantallas: ['importante'] }, async () => {

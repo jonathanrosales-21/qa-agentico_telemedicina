@@ -1,11 +1,20 @@
 /**
- * Base de las screens (Page Object móvil). Construye selectores UiAutomator2 por texto visible o
- * content-desc. NADA de XPath absolutos: cuando Desarrollo entregue los accessibility ids, se reemplaza
- * el selector en la screen correspondiente (`~<id>`) sin tocar los steps.
+ * Base de las screens (Page Object móvil). La App Revamp es React Native y expone cada `testID` como
+ * resource-id SIN prefijo de paquete (p. ej. `login_submit_button`): ese es el selector preferido
+ * (`porId`). Donde la app aún no tiene testID se usa texto visible o content-desc (marcado con
+ * `// TODO selector`). NADA de XPath absolutos.
  */
 export type Selector = string;
 
 const escapar = (t: string): string => t.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+
+/** Elemento por testID de React Native (resource-id sin prefijo de paquete). */
+export const porId = (id: string, instancia = 0): Selector =>
+  `android=new UiSelector().resourceId("${escapar(id)}").instance(${instancia})`;
+
+/** Elementos cuyo testID coincide con la regex Java `regex` (útil para listas: `notification_item_.*`). */
+export const porIdRegex = (regex: string): Selector =>
+  `android=new UiSelector().resourceIdMatches("${escapar(regex)}")`;
 
 /** Elemento cuyo texto contiene `texto`. */
 export const porTexto = (texto: string): Selector => `android=new UiSelector().textContains("${escapar(texto)}")`;
@@ -47,6 +56,18 @@ export abstract class BaseScreen {
 
   async estaVisible(timeout = 3_000): Promise<boolean> {
     return $(this.ancla).waitForDisplayed({ timeout }).then(() => true, () => false);
+  }
+
+  /** true si el selector aparece visible antes de `timeout` (no falla). */
+  protected async visible(selector: Selector, timeout = 3_000): Promise<boolean> {
+    return $(selector).waitForDisplayed({ timeout }).then(() => true, () => false);
+  }
+
+  /** Espera y toca el elemento. */
+  protected async tocar(selector: Selector, timeout = 15_000): Promise<void> {
+    const el = await $(selector);
+    await el.waitForDisplayed({ timeout });
+    await el.click();
   }
 
   async tocarTexto(texto: string): Promise<void> {

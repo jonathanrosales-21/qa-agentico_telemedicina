@@ -41,6 +41,8 @@ const NUM_RE = /^\s*(\d+)\s*[.)-]/;
 const TC_RE = /^@?(TL-T\d+)$/i;
 
 let tcActual: string | null = null;
+/** Carpeta de evidencia: la clave del TC o, si el escenario aún no tiene TC (@sin-tc), `sin-tc-<escenario>`. */
+let carpetaActual = 'sin-tc';
 let pasos: ResultadoPaso[] = [];
 
 function baseDir(): string {
@@ -48,29 +50,30 @@ function baseDir(): string {
 }
 
 function carpetaTc(): string {
-  const dir = path.join(baseDir(), tcActual ?? 'sin-tc');
+  const dir = path.join(baseDir(), carpetaActual);
   fs.mkdirSync(dir, { recursive: true });
   return dir;
 }
 
-/** Fija el TC del escenario a partir de sus tags. Devuelve la clave o null si el escenario no tiene @TL-T. */
-export function iniciarEvidencia(tags: string[]): string | null {
+/**
+ * Fija el TC del escenario a partir de sus tags. Devuelve la clave o null si el escenario no tiene @TL-T.
+ * Sin @TL-T (escenarios @sin-tc, aún sin caso en Zephyr) la evidencia va a `sin-tc-<nombre-del-escenario>`.
+ */
+export function iniciarEvidencia(tags: string[], escenario = ''): string | null {
   const tc = tags.map((t) => TC_RE.exec(t.trim())?.[1]).find(Boolean);
   tcActual = tc ? tc.toUpperCase() : null;
+  carpetaActual = tcActual ?? `sin-tc-${nombreSeguro(escenario || 'escenario').slice(0, 60)}`;
   pasos = [];
-  if (tcActual) {
-    // Limpia capturas de una corrida local anterior del mismo TC para no mezclar evidencias.
-    const dir = carpetaTc();
-    for (const f of fs.readdirSync(dir)) if (/^paso(-\d+-[\w-]+\.(png|json)|s\.json)$/i.test(f)) fs.rmSync(path.join(dir, f));
-  }
+  // Limpia capturas de una corrida local anterior del mismo TC/escenario para no mezclar evidencias.
+  const dir = carpetaTc();
+  for (const f of fs.readdirSync(dir)) if (/^paso(-\d+-[\w-]+\.(png|json)|s\.json)$/i.test(f)) fs.rmSync(path.join(dir, f));
   return tcActual;
 }
 
-/** Escribe <TC>/pasos.json con el resultado de cada paso (llamado por el hook After). */
+/** Escribe <carpeta>/pasos.json con el resultado de cada paso (llamado por el hook After). */
 export function cerrarEvidencia(): void {
-  if (!tcActual) return;
   const archivo = path.join(carpetaTc(), 'pasos.json');
-  fs.writeFileSync(archivo, JSON.stringify({ tc_key: tcActual, pasos }, null, 2), 'utf-8');
+  fs.writeFileSync(archivo, JSON.stringify({ tc_key: tcActual, escenario: carpetaActual, pasos }, null, 2), 'utf-8');
 }
 
 export async function paso<T>(titulo: string, opciones: OpcionesPaso, fn: (ctx: ContextoPaso) => Promise<T>): Promise<T> {
@@ -101,7 +104,7 @@ export async function paso<T>(titulo: string, opciones: OpcionesPaso, fn: (ctx: 
 }
 
 function nombreSeguro(pantalla: string): string {
-  return pantalla.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w-]+/g, '-').toLowerCase();
+  return pantalla.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase();
 }
 
 async function captura(nn: string, pantalla: string, evidencias: string[]): Promise<void> {

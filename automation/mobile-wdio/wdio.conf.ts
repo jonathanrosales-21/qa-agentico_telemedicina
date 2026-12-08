@@ -7,6 +7,17 @@ dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 const artifactsDir = process.env.QA_ARTIFACTS_DIR ?? path.resolve(__dirname, 'results/artifacts');
 fs.mkdirSync(artifactsDir, { recursive: true });
 
+// Appium necesita ANDROID_HOME; si no está exportado se usa la ruta por defecto del SDK de Android Studio.
+if (!process.env.ANDROID_HOME && !process.env.ANDROID_SDK_ROOT) {
+  const sdk = process.env.LOCALAPPDATA
+    ? path.join(process.env.LOCALAPPDATA, 'Android', 'Sdk')
+    : path.join(process.env.HOME ?? '', 'Android', 'Sdk');
+  if (fs.existsSync(sdk)) process.env.ANDROID_HOME = sdk;
+}
+
+const instalarApk = process.env.ANDROID_INSTALL_APP === 'true' && !!process.env.ANDROID_APP_PATH;
+const noReset = (process.env.APPIUM_NO_RESET ?? 'true') !== 'false';
+
 export const config: WebdriverIO.Config = {
   runner: 'local',
   hostname: process.env.APPIUM_HOST ?? '127.0.0.1',
@@ -17,14 +28,20 @@ export const config: WebdriverIO.Config = {
     platformName: 'Android',
     'appium:automationName': 'UiAutomator2',
     'appium:deviceName': process.env.ANDROID_DEVICE_NAME,
-    'appium:platformVersion': process.env.ANDROID_PLATFORM_VERSION,
-    ...(process.env.ANDROID_APP_PATH
+    // Opcional: si no coincide con el emulador, Appium no lo encuentra. Vacío = cualquier versión.
+    ...(process.env.ANDROID_PLATFORM_VERSION?.trim() ? { 'appium:platformVersion': process.env.ANDROID_PLATFORM_VERSION.trim() } : {}),
+    // Por defecto se abre la app YA instalada (paquete/actividad) para no reinstalar el APK (~240 MB) en cada
+    // corrida. Solo con ANDROID_INSTALL_APP=true se instala desde ANDROID_APP_PATH.
+    ...(instalarApk
       ? { 'appium:app': process.env.ANDROID_APP_PATH }
       : {
-          'appium:appPackage': process.env.ANDROID_APP_PACKAGE,
-          'appium:appActivity': process.env.ANDROID_APP_ACTIVITY,
+          'appium:appPackage': process.env.ANDROID_APP_PACKAGE ?? 'com.tcass.goes.doctorsv',
+          'appium:appActivity': process.env.ANDROID_APP_ACTIVITY ?? 'com.tcass.goes.doctorsv.MainActivity',
         }),
-    'appium:noReset': false,
+    // noReset: conserva datos de la app (sesión iniciada, tutorial ya visto) entre escenarios y corridas, así
+    // el login se hace una sola vez. Para empezar desde cero: APPIUM_NO_RESET=false (borra los datos de la app).
+    'appium:noReset': noReset,
+    'appium:autoGrantPermissions': true,
     'appium:newCommandTimeout': 240,
   }],
   logLevel: 'warn',

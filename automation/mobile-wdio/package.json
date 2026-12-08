@@ -8,6 +8,7 @@
     "test:smoke": "wdio run wdio.conf.ts --cucumberOpts.tags=@smoke",
     "test:regression": "wdio run wdio.conf.ts --cucumberOpts.tags=@regression",
     "test:e2e": "wdio run wdio.conf.ts --cucumberOpts.tags=@e2e-critico",
+    "test:notificaciones": "wdio run wdio.conf.ts --cucumberOpts.tags=@notificaciones",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {

@@ -1,0 +1,11 @@
+{
+  "_ayuda": "Datos de prueba NO secretos de Revamp en DEV. Una variable de entorno con el mismo nombre tiene prioridad. Las credenciales van solo en variables de entorno (REVAMP_APP_USER / REVAMP_APP_PASSWORD), nunca aquí. No registrar datos de pacientes reales.",
+  "_REVAMP_ESPECIALIDAD": "Especialidad E1 de la referencia pendiente (ej. Cirugía General).",
+  "_REVAMP_CENTRO": "Establecimiento donde se agenda (TC TL-T8206: QAJON16).",
+  "_REVAMP_MEDICO_REFIERE": "Médico que generó la referencia en PM (ej. el urólogo). Obligatorio: es la verificación del defecto TL-17043.",
+  "_REVAMP_MEDICO_ESPERADO": "Opcional: especialista con agenda presencial en el centro. Si se indica, debe aparecer en la confirmación y en el detalle.",
+  "REVAMP_ESPECIALIDAD": "",
+  "REVAMP_CENTRO": "QAJON16",
+  "REVAMP_MEDICO_REFIERE": "",
+  "REVAMP_MEDICO_ESPERADO": ""
+}

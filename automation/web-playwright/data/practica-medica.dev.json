@@ -1,0 +1,10 @@
+{
+  "_ayuda": "Datos de prueba de Práctica Médica (DoctorSV) para este entorno. No pongas usuarios ni contraseñas aquí (van en .env: TEST_USER_PRACTICA_MEDICA_MEDICO / TEST_PASS_PRACTICA_MEDICA_MEDICO).",
+  "_descripcion": {
+    "PM_LOGIN_COMPANY": "Texto exacto de la opción del desplegable Company en la pantalla de login",
+    "PM_LOGIN_DEPARTMENT": "Texto exacto de la opción del desplegable Department en la pantalla de login"
+  },
+  "_entorno": "DEV",
+  "PM_LOGIN_COMPANY": "DoctorSV Dev",
+  "PM_LOGIN_DEPARTMENT": "TELEMEDICINA"
+}
